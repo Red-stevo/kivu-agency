@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Locations - Kivu Agency</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link th:href="@{/css/admin.css}" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar-width: 260px;
+
+      --bg-0: #090a12;
+      --bg-1: #0f1220;
+      --bg-2: #15182a;
+
+      --panel-bg: rgba(20, 24, 40, 0.82);
+      --panel-bg-strong: rgba(18, 22, 36, 0.94);
+
+      --accent: #7c5cff;
+      --accent-2: #5de4ff;
+      --accent-hover: #6848f1;
+
+      --text-primary: #f5f7ff;
+      --text-secondary: #9ca6c7;
+
+      --border: rgba(255, 255, 255, 0.08);
+
+      --shadow-lg: 0 28px 80px rgba(0, 0, 0, 0.42);
+      --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.30);
+
+      --radius-xl: 30px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-primary);
+      background:
+              radial-gradient(circle at top left, rgba(124, 92, 255, 0.16), transparent 26%),
+              radial-gradient(circle at top right, rgba(93, 228, 255, 0.10), transparent 22%),
+              radial-gradient(circle at bottom left, rgba(255, 95, 122, 0.06), transparent 24%),
+              linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+              linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at center, black 48%, transparent 100%);
+      opacity: 0.65;
+      z-index: 0;
+    }
+
+    .layout {
+      display: flex;
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      padding: 2rem;
+      min-width: 0;
+    }
+
+    @media (max-width: 991px) {
+      .layout {
+        flex-direction: column;
+      }
+
+      .admin-sidebar {
+        position: relative !important;
+        width: 100% !important;
+        min-height: auto !important;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 34px;
+      border: 1px solid var(--border);
+      background:
+              linear-gradient(135deg,
+              rgba(124, 92, 255, 0.16),
+              rgba(93, 228, 255, 0.08));
+      box-shadow: var(--shadow-lg);
+      padding: 2rem 2.1rem;
+      margin-bottom: 1.7rem;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      top: -180px;
+      right: -100px;
+      background: rgba(124, 92, 255, 0.14);
+      filter: blur(18px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      bottom: -120px;
+      left: -70px;
+      background: rgba(93, 228, 255, 0.10);
+      filter: blur(12px);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .hero-content {
+        flex-direction: column;
+      }
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 3.15rem);
+      line-height: 1.04;
+      letter-spacing: -0.05em;
+      font-weight: 800;
+    }
+
+    .hero-subtitle {
+      margin: 0.75rem 0 0;
+      max-width: 72ch;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      justify-content: flex-end;
+    }
+
+    .stat-card {
+      min-width: 150px;
+      border-radius: 20px;
+      padding: 1rem 1.1rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-label {
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.10em;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      margin-top: 0.35rem;
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(350px, 430px) 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1200px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(24, 28, 44, 0.94), rgba(16, 19, 31, 0.95));
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255,255,255,0.03), transparent 38%);
+    }
+
+    .panel-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.35rem 1.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      min-width: 0;
+    }
+
+    .panel-title-text {
+      min-width: 0;
+    }
+
+    .panel-title-main {
+      font-size: 1.07rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .panel-title-sub {
+      margin: 0.18rem 0 0;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+    }
+
+    .panel-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      color: white;
+      font-size: 1.2rem;
+      background: linear-gradient(135deg, var(--accent), #9f89ff);
+      box-shadow: 0 12px 28px rgba(124, 92, 255, 0.32);
+    }
+
+    .panel-body {
+      position: relative;
+      z-index: 1;
+      padding: 1.5rem;
+    }
+
+    .form-label {
+      color: #cfd5ef;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .modern-input,
+    .modern-select,
+    .search-input,
+    .distance-input {
+      width: 100%;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: white;
+      border-radius: 16px;
+      transition: 0.25s ease;
+      box-shadow: none;
+    }
+
+    .modern-input,
+    .modern-select {
+      padding: 0.95rem 1rem;
+    }
+
+    .modern-input::placeholder,
+    .search-input::placeholder,
+    .distance-input::placeholder {
+      color: #7f86a8;
+    }
+
+    .modern-input:focus,
+    .modern-select:focus,
+    .search-input:focus,
+    .distance-input:focus {
+      outline: none;
+      border-color: rgba(124, 92, 255, 0.75);
+      background: rgba(255,255,255,0.065);
+      box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.16);
+      color: white;
+    }
+
+    .form-section {
+      margin-bottom: 1.25rem;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .btn-modern {
+      border: none;
+      border-radius: 16px;
+      padding: 0.9rem 1.25rem;
+      font-weight: 700;
+      transition: 0.25s ease;
+    }
+
+    .btn-primary-modern {
+      color: white;
+      background: linear-gradient(135deg, var(--accent), #987bff);
+      box-shadow: 0 14px 32px rgba(124, 92, 255, 0.30);
+    }
+
+    .btn-primary-modern:hover {
+      color: white;
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, var(--accent-hover), #8a69ff);
+      box-shadow: 0 18px 40px rgba(124, 92, 255, 0.36);
+    }
+
+    .btn-secondary-modern {
+      color: white;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .btn-secondary-modern:hover {
+      color: white;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .search-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      width: min(320px, 100%);
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8a93b5;
+    }
+
+    .search-input {
+      padding: 0.88rem 1rem 0.88rem 2.75rem;
+      border-radius: 16px;
+    }
+
+    .bulk-save-btn {
+      white-space: nowrap;
+      border: none;
+      border-radius: 16px;
+      padding: 0.88rem 1rem;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(135deg, #18c37e, #0fa968);
+      box-shadow: 0 12px 28px rgba(24, 195, 126, 0.24);
+      transition: 0.25s ease;
+    }
+
+    .bulk-save-btn:hover {
+      color: white;
+      transform: translateY(-1px);
+      box-shadow: 0 16px 36px rgba(24, 195, 126, 0.30);
+    }
+
+    .bulk-save-btn:disabled {
+      opacity: 0.75;
+      cursor: wait;
+      transform: none;
+    }
+
+    .feedback-slot {
+      margin-bottom: 1rem;
+    }
+
+    .table-wrap {
+      overflow: auto;
+    }
+
+    .modern-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 12px;
+      min-width: 860px;
+    }
+
+    .modern-table thead th {
+      color: #8e96b8;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border: none;
+      padding: 0 1rem 0.5rem 1rem;
+    }
+
+    .modern-table tbody tr {
+      background: rgba(255,255,255,0.03);
+      transition: 0.22s ease;
+    }
+
+    .modern-table tbody tr:hover {
+      transform: translateY(-2px);
+      background: rgba(124, 92, 255, 0.08);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.20);
+    }
+
+    .modern-table tbody td {
+      padding: 1rem;
+      vertical-align: middle;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .modern-table tbody td:first-child {
+      border-left: 1px solid rgba(255,255,255,0.04);
+      border-radius: 18px 0 0 18px;
+    }
+
+    .modern-table tbody td:last-child {
+      border-right: 1px solid rgba(255,255,255,0.04);
+      border-radius: 0 18px 18px 0;
+    }
+
+    .location-name {
+      font-weight: 800;
+      font-size: 0.96rem;
+      letter-spacing: -0.02em;
+    }
+
+    .location-path {
+      color: #9da6c9;
+      font-size: 0.86rem;
+      max-width: 280px;
+      word-break: break-word;
+    }
+
+    .badge-modern {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.52rem 0.86rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .badge-modern.province {
+      background: rgba(124, 92, 255, 0.18);
+      color: #c9bdff;
+    }
+
+    .badge-modern.commune {
+      background: rgba(93, 228, 255, 0.14);
+      color: #a6efff;
+    }
+
+    .badge-modern.quarter {
+      background: rgba(255, 95, 122, 0.14);
+      color: #ffc0cc;
+    }
+
+    .distance-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .distance-input {
+      max-width: 104px;
+      text-align: right;
+      border-radius: 14px;
+      padding: 0.68rem 0.75rem;
+    }
+
+    .save-distance-btn {
+      width: 42px;
+      height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), #8f73ff);
+      box-shadow: 0 12px 25px rgba(124, 92, 255, 0.26);
+      transition: 0.25s ease;
+    }
+
+    .save-distance-btn:hover {
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 0.55rem;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: 0.22s ease;
+    }
+
+    .edit-btn {
+      background: rgba(255,255,255,0.05);
+      color: #bcc6e7;
+    }
+
+    .edit-btn:hover {
+      color: #8deeff;
+      background: rgba(93, 228, 255, 0.14);
+    }
+
+    .delete-btn {
+      background: rgba(255,95,122,0.08);
+      color: #ff9ab0;
+    }
+
+    .delete-btn:hover {
+      color: white;
+      background: rgba(255,95,122,0.18);
+    }
+
+    .alert-modern {
+      margin-top: 1rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .alert-success-modern {
+      background: rgba(24, 195, 126, 0.12);
+      color: #73f1ba;
+    }
+
+    .alert-danger-modern {
+      background: rgba(255, 95, 122, 0.12);
+      color: #ff9fb3;
+    }
+
+    .distance-section {
+      margin-top: 1.7rem;
+    }
+
+    .distance-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 170px auto;
+      gap: 1rem;
+      align-items: end;
+    }
+
+    @media (max-width: 991px) {
+      .distance-form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #8f97ba;
+    }
+
+    .empty-state i {
+      display: block;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #b8c0df;
+    }
+  </style>
+</head>
+
+<body>
+<div class="layout">
+
+  <nav th:replace="~{fragments/sidebar :: sidebar}"></nav>
+
+  <main class="main-content">
+
+    <section class="hero">
+      <div class="hero-content">
+        <div>
+          <h1 class="hero-title">Location Management</h1>
+          <p class="hero-subtitle">
+            Organize provinces, communes, and quarters in a premium administrative workspace,
+            with faster entry, clearer hierarchy, and one-click bulk saving for distances.
+          </p>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-label">Total Locations</div>
+            <div class="stat-value"><span th:text="${#lists.size(locations)}">0</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Provinces</div>
+            <div class="stat-value"><span th:text="${#lists.size(provinces)}">0</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Distances</div>
+            <div class="stat-value"><span th:text="${#lists.size(provinceDistances)}">0</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dashboard-grid">
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-icon">
+                <i class="bi bi-geo-alt-fill"></i>
+              </div>
+              <div class="panel-title-text">
+                <p class="panel-title-main">Add New Location</p>
+                <p class="panel-title-sub">Create a province, commune, or quarter</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-body">
+            <form th:action="@{/admin/locations/save}" method="post">
+              <div class="form-section">
+                <label class="form-label">Location Type</label>
+                <select class="modern-select" id="type" name="type" required>
+                  <option value="">Choose type...</option>
+                  <option value="PROVINCE">Province</option>
+                  <option value="COMMUNE">Commune</option>
+                  <option value="QUARTER">Quarter</option>
+                </select>
+              </div>
+
+              <div class="form-section d-none" id="parentGroup">
+                <label class="form-label">Parent Location</label>
+                <select class="modern-select" id="parentId" name="parentId">
+                  <option value="">Select parent...</option>
+                </select>
+              </div>
+
+              <div class="form-section">
+                <label class="form-label">Location Name</label>
+                <input
+                        type="text"
+                        class="modern-input"
+                        name="name"
+                        required
+                        placeholder="e.g. Kigali, Gasabo, Kimironko"
+                >
+              </div>
+
+              <div class="action-row">
+                <button type="submit" class="btn-modern btn-primary-modern">
+                  <i class="bi bi-check2-circle me-2"></i> Save Location
+                </button>
+                <button type="reset" class="btn-modern btn-secondary-modern">
+                  <i class="bi bi-arrow-counterclockwise me-2"></i> Reset
+                </button>
+              </div>
+            </form>
+
+            <div th:if="${successMessage}" class="alert-modern alert-success-modern mt-4">
+              <i class="bi bi-check-circle-fill"></i>
+              <span th:text="${successMessage}"></span>
+              <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert-modern alert-danger-modern mt-4">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span th:text="${errorMessage}"></span>
+              <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-icon">
+                <i class="bi bi-buildings"></i>
+              </div>
+              <div class="panel-title-text">
+                <p class="panel-title-main">All Locations</p>
+                <p class="panel-title-sub">Search, edit, and save distances quickly</p>
+              </div>
+            </div>
+
+            <div class="search-area">
+              <button type="button" id="saveAllDistancesBtn" class="bulk-save-btn">
+                <i class="bi bi-cloud-check me-2"></i> Save All Distances
+              </button>
+
+              <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input
+                        type="text"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Search locations..."
+                >
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-body p-0">
+            <div id="bulkMessageArea" class="feedback-slot px-4 pt-4"></div>
+
+            <div class="table-wrap">
+              <table class="modern-table" id="locationsTable">
+                <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Type</th>
+                  <th>Hierarchy Path</th>
+                  <th>Distance</th>
+                  <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="loc : ${locations}">
+                  <td>
+                    <div class="location-name" th:text="${loc.name}"></div>
+                  </td>
+                  <td>
+                    <span class="badge-modern" th:classappend="' ' + ${loc.type.toString().toLowerCase()}" th:text="${loc.type}"></span>
+                  </td>
+                  <td>
+                    <div class="location-path" th:text="${loc.fullPath}"></div>
+                  </td>
+                  <td>
+                    <th:block th:if="${loc.type.toString() != 'PROVINCE'}">
+                      <div class="distance-group">
+                        <input
+                                type="number"
+                                class="distance-input"
+                                th:value="${loc.distanceFromParent}"
+                                placeholder="Km"
+                                step="0.1"
+                                min="0"
+                        >
+                        <button
+                                type="button"
+                                class="save-distance-btn"
+                                th:attr="data-id=${loc.id}"
+                                title="Save distance"
+                        >
+                          <i class="bi bi-check-lg"></i>
+                        </button>
+                      </div>
+                    </th:block>
+                    <th:block th:unless="${loc.type.toString() != 'PROVINCE'}">
+                      <span class="text-secondary">—</span>
+                    </th:block>
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      <a href="#" class="icon-btn edit-btn" title="Edit">
+                        <i class="bi bi-pencil-square"></i>
+                      </a>
+                      <a href="#" class="icon-btn delete-btn" title="Delete">
+                        <i class="bi bi-trash"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(locations)}">
+                  <td colspan="5">
+                    <div class="empty-state">
+                      <i class="bi bi-geo"></i>
+                      No locations found
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="distance-section">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <div class="panel-icon">
+              <i class="bi bi-signpost-2-fill"></i>
+            </div>
+            <div class="panel-title-text">
+              <p class="panel-title-main">Province to Province Distances</p>
+              <p class="panel-title-sub">Add new routes and maintain the distance list</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <form th:action="@{/admin/distances/province/save}" method="post">
+            <div class="distance-form-grid">
+              <div>
+                <label class="form-label">From Province</label>
+                <select class="modern-select" name="fromId" required>
+                  <option value="">Choose province...</option>
+                  <option th:each="p : ${provinces}" th:value="${p.id}" th:text="${p.name}"></option>
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label">To Province</label>
+                <select class="modern-select" name="toId" required>
+                  <option value="">Choose province...</option>
+                  <option th:each="p : ${provinces}" th:value="${p.id}" th:text="${p.name}"></option>
+                </select>
+              </div>
+
+              <div>
+                <label class="form-label">Distance</label>
+                <input
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        class="modern-input"
+                        name="distanceKm"
+                        placeholder="Km"
+                        required
+                >
+              </div>
+
+              <div>
+                <button type="submit" class="btn-modern btn-primary-modern w-100">
+                  <i class="bi bi-plus-lg me-2"></i> Add
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="table-wrap mt-4">
+            <table class="modern-table">
+              <thead>
+              <tr>
+                <th>From Province</th>
+                <th>To Province</th>
+                <th>Distance</th>
+                <th>Action</th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="pd : ${provinceDistances}">
+                <td th:text="${pd.fromProvince.name}"></td>
+                <td th:text="${pd.toProvince.name}"></td>
+                <td><strong th:text="${pd.distanceKm}"></strong> km</td>
+                <td>
+                  <a
+                          th:href="@{/admin/distances/province/delete/{id}(id=${pd.id})}"
+                          class="icon-btn delete-btn"
+                          title="Delete"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+
+              <tr th:if="${#lists.isEmpty(provinceDistances)}">
+                <td colspan="4">
+                  <div class="empty-state">
+                    <i class="bi bi-diagram-3"></i>
+                    No province distances defined yet
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const typeSelect = document.getElementById('type');
+  const parentGroup = document.getElementById('parentGroup');
+  const parentSelect = document.getElementById('parentId');
+  const searchInput = document.getElementById('searchInput');
+  const saveAllDistancesBtn = document.getElementById('saveAllDistancesBtn');
+  const bulkMessageArea = document.getElementById('bulkMessageArea');
+
+  const saveDistanceEndpoint = '/admin/locations/update-distance-from-parent';
+
+  function showBulkMessage(type, message) {
+    bulkMessageArea.innerHTML = `
+            <div class="alert-modern ${type === 'success' ? 'alert-success-modern' : 'alert-danger-modern'} mt-0">
+                <i class="bi ${type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'}"></i>
+                <span>${message}</span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+  }
+
+  async function saveDistanceRow(row, updateButtonVisual = true) {
+    const button = row.querySelector('.save-distance-btn');
+    const input = row.querySelector('.distance-input');
+
+    if (!button || !input) {
+      return { skipped: true };
+    }
+
+    const id = button.dataset.id;
+    const distance = input.value;
+
+    if (!distance) {
+      return { skipped: true };
+    }
+
+    const params = new URLSearchParams();
+    params.append('id', id);
+    params.append('distance', distance);
+
+    if (updateButtonVisual) {
+      button.disabled = true;
+      button.dataset.originalHtml = button.innerHTML;
+      button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+    }
+
+    try {
+      const res = await fetch(saveDistanceEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: params
+      });
+
+      if (updateButtonVisual) {
+        if (res.ok) {
+          button.innerHTML = '<i class="bi bi-check2-all"></i>';
+          button.style.background = 'linear-gradient(135deg,#18c37e,#0fa968)';
+          setTimeout(() => {
+            button.innerHTML = '<i class="bi bi-check-lg"></i>';
+            button.style.background = 'linear-gradient(135deg,var(--accent),#8f73ff)';
+            button.disabled = false;
+          }, 1200);
+        } else {
+          button.innerHTML = '<i class="bi bi-x-lg"></i>';
+          button.style.background = 'linear-gradient(135deg,#ff5f7a,#ff2f58)';
+          setTimeout(() => {
+            button.innerHTML = button.dataset.originalHtml || '<i class="bi bi-check-lg"></i>';
+            button.style.background = 'linear-gradient(135deg,var(--accent),#8f73ff)';
+            button.disabled = false;
+          }, 1200);
+        }
+      }
+
+      return { ok: res.ok, skipped: false };
+    } catch (error) {
+      if (updateButtonVisual) {
+        button.innerHTML = '<i class="bi bi-x-lg"></i>';
+        button.style.background = 'linear-gradient(135deg,#ff5f7a,#ff2f58)';
+        setTimeout(() => {
+          button.innerHTML = button.dataset.originalHtml || '<i class="bi bi-check-lg"></i>';
+          button.style.background = 'linear-gradient(135deg,var(--accent),#8f73ff)';
+          button.disabled = false;
+        }, 1200);
+      }
+      return { ok: false, skipped: false };
+    }
+  }
+
+  typeSelect.addEventListener('change', async function () {
+    const type = this.value;
+
+    if (type === 'PROVINCE') {
+      parentGroup.classList.add('d-none');
+      parentSelect.innerHTML = '<option value="">Select parent...</option>';
+      return;
+    }
+
+    parentGroup.classList.remove('d-none');
+
+    const parentType = type === 'COMMUNE' ? 'PROVINCE' : 'COMMUNE';
+    const response = await fetch(`/admin/locations/byType?type=${parentType}`);
+    const locations = await response.json();
+
+    parentSelect.innerHTML = '<option value="">Select parent...</option>';
+    locations.forEach(loc => {
+      const option = document.createElement('option');
+      option.value = loc.id;
+      option.textContent = loc.name;
+      parentSelect.appendChild(option);
+    });
+  });
+
+  document.querySelectorAll('.save-distance-btn').forEach(btn => {
+    btn.addEventListener('click', async function () {
+      const row = this.closest('tr');
+      await saveDistanceRow(row, true);
+    });
+  });
+
+  saveAllDistancesBtn.addEventListener('click', async function () {
+    const rows = Array.from(document.querySelectorAll('#locationsTable tbody tr'))
+            .filter(row => row.querySelector('.save-distance-btn') && row.querySelector('.distance-input'));
+
+    const rowsWithValues = rows.filter(row => {
+      const input = row.querySelector('.distance-input');
+      return input && input.value && input.value.trim() !== '';
+    });
+
+    if (!rowsWithValues.length) {
+      showBulkMessage('danger', 'No distance values were entered to save.');
+      return;
+    }
+
+    const originalHtml = this.innerHTML;
+    this.disabled = true;
+    this.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Saving...';
+
+    let saved = 0;
+    let failed = 0;
+
+    for (const row of rowsWithValues) {
+      const result = await saveDistanceRow(row, true);
+      if (result.ok) {
+        saved++;
+      } else {
+        failed++;
+      }
+    }
+
+    this.disabled = false;
+    this.innerHTML = originalHtml;
+
+    if (failed === 0) {
+      showBulkMessage('success', `Saved ${saved} distance${saved === 1 ? '' : 's'} successfully.`);
+    } else {
+      showBulkMessage('danger', `Saved ${saved} distance${saved === 1 ? '' : 's'}, but ${failed} failed.`);
+    }
+  });
+
+  searchInput.addEventListener('input', function () {
+    const filter = this.value.toLowerCase();
+
+    document.querySelectorAll('#locationsTable tbody tr').forEach(row => {
+      const text = row.innerText.toLowerCase();
+      row.style.display = text.includes(filter) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

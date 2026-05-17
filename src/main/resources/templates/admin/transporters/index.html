@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transporters - Kivu Agency</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link th:href="@{/css/admin.css}" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-0: #0a0f0a;
+            --bg-1: #0e150e;
+            --bg-2: #111a11;
+
+            --accent: #00ff41;
+            --accent-glow: #00cc33;
+            --accent-2: #00cc33;
+            --accent-3: #00ff41;
+
+            --text-primary: #b3ffb3;
+            --text-secondary: #7a997a;
+
+            --border: rgba(0, 255, 65, 0.15);
+
+            --shadow-lg: 0 30px 80px rgba(0,0,0,0.6), 0 0 30px rgba(0,255,65,0.15);
+            --shadow-md: 0 16px 38px rgba(0,0,0,0.5), 0 0 20px rgba(0,255,65,0.1);
+
+            --radius-xl: 34px;
+            --radius-lg: 26px;
+            --radius-md: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            min-height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            background:
+                    radial-gradient(circle at top left, rgba(0,255,65,0.08), transparent 24%),
+                    radial-gradient(circle at top right, rgba(0,255,65,0.05), transparent 20%),
+                    radial-gradient(circle at bottom left, rgba(0,255,65,0.04), transparent 22%),
+                    linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 48%, var(--bg-2) 100%);
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                    linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: radial-gradient(circle at center, black 45%, transparent 100%);
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 2rem;
+            min-width: 0;
+        }
+
+        @media (max-width: 991px) {
+            .layout { flex-direction: column; }
+            .admin-sidebar { position: relative !important; width: 100% !important; min-height: auto !important; }
+            .main-content { margin-left: 0; padding: 1rem; }
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-xl);
+            padding: 2.2rem;
+            margin-bottom: 1.8rem;
+            border: 1px solid var(--border);
+            background: linear-gradient(135deg, rgba(0,255,65,0.08), rgba(0,255,65,0.03));
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            width: 420px; height: 420px;
+            border-radius: 50%;
+            top: -220px; right: -120px;
+            background: rgba(0,255,65,0.1);
+            filter: blur(24px);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 260px; height: 260px;
+            border-radius: 50%;
+            bottom: -140px; left: -80px;
+            background: rgba(0,255,65,0.06);
+            filter: blur(18px);
+        }
+
+        .hero-content {
+            position: relative; z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content { flex-direction: column; }
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: clamp(2rem, 4vw, 3.3rem);
+            font-weight: 800;
+            line-height: 1.02;
+            letter-spacing: -0.06em;
+            color: #00ff41;
+            text-shadow: 0 0 20px rgba(0,255,65,0.5);
+        }
+
+        .hero-subtitle {
+            margin-top: 0.85rem;
+            max-width: 70ch;
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .stat-card {
+            min-width: 160px;
+            padding: 1rem 1.1rem;
+            border-radius: 22px;
+            background: rgba(0, 30, 0, 0.5);
+            border: 1px solid rgba(0,255,65,0.2);
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            margin-top: 0.4rem;
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            color: #00ff41;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(360px, 430px) 1fr;
+            gap: 1.4rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Panel */
+        .panel {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius-xl);
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(0,20,0,0.96), rgba(0,12,0,0.97));
+            box-shadow: var(--shadow-md);
+        }
+
+        .panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(0,255,65,0.03), transparent 38%);
+        }
+
+        .panel-header {
+            position: relative; z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.35rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(0,255,65,0.02);
+        }
+
+        .panel-title {
+            display: flex; align-items: center; gap: 0.9rem; min-width: 0;
+        }
+
+        .panel-title-text { min-width: 0; }
+
+        .panel-title-main {
+            margin: 0;
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #00ff41;
+        }
+
+        .panel-title-sub {
+            margin: 0.2rem 0 0;
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+        }
+
+        .panel-icon {
+            width: 52px; height: 52px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            color: #000;
+            font-size: 1.25rem;
+            background: linear-gradient(135deg, #00ff41, #00cc33);
+            box-shadow: 0 0 30px rgba(0,255,65,0.5);
+        }
+
+        .panel-body {
+            position: relative; z-index: 1;
+            padding: 1.5rem;
+        }
+
+        .form-section { margin-bottom: 1.2rem; }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.65rem;
+            color: #b3ffb3;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .modern-input, .modern-select, .search-input {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: rgba(0, 30, 0, 0.5);
+            color: #b3ffb3;
+            border-radius: 18px;
+            transition: 0.25s ease;
+            box-shadow: none;
+        }
+
+        .modern-input, .modern-select { padding: 1rem; }
+        .search-input { padding: 0.9rem 1rem 0.9rem 2.7rem; }
+
+        .modern-input::placeholder, .search-input::placeholder { color: #7a997a; }
+
+        .modern-input:focus, .modern-select:focus, .search-input:focus {
+            outline: none;
+            border-color: #00ff41;
+            background: rgba(0, 40, 0, 0.6);
+            color: #fff;
+            box-shadow: 0 0 0 4px rgba(0,255,65,0.2);
+        }
+
+        .action-row {
+            display: flex; gap: 0.9rem; flex-wrap: wrap; margin-top: 1.5rem;
+        }
+
+        .btn-modern {
+            border: none;
+            border-radius: 16px;
+            padding: 0.92rem 1.25rem;
+            font-weight: 700;
+            transition: 0.25s ease;
+        }
+
+        .btn-primary-modern {
+            color: #000;
+            background: linear-gradient(135deg, #00ff41, #00cc33);
+            box-shadow: 0 0 30px rgba(0,255,65,0.5);
+        }
+
+        .btn-primary-modern:hover {
+            color: #000;
+            transform: translateY(-2px);
+            background: #00ff41;
+            box-shadow: 0 0 40px rgba(0,255,65,0.7);
+        }
+
+        .btn-secondary-modern {
+            color: #00ff41;
+            background: transparent;
+            border: 1px solid #00ff41;
+        }
+
+        .btn-secondary-modern:hover {
+            color: #000;
+            background: #00ff41;
+        }
+
+        .search-area {
+            display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end;
+        }
+
+        .search-box {
+            position: relative; width: min(320px, 100%);
+        }
+
+        .search-box i {
+            position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #7a997a;
+        }
+
+        .table-wrap { overflow: auto; }
+
+        .modern-table {
+            width: 100%; min-width: 900px;
+            border-collapse: separate; border-spacing: 0 12px;
+        }
+
+        .modern-table thead th {
+            padding: 0 1rem 0.55rem;
+            border: none;
+            color: #7a997a;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .modern-table tbody tr {
+            transition: 0.25s ease;
+            background: rgba(0,255,65,0.03);
+        }
+
+        .modern-table tbody tr:hover {
+            transform: translateY(-2px);
+            background: rgba(0,255,65,0.08);
+            box-shadow: 0 0 25px rgba(0,255,65,0.2);
+        }
+
+        .modern-table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-top: 1px solid rgba(0,255,65,0.08);
+            border-bottom: 1px solid rgba(0,255,65,0.08);
+        }
+
+        .modern-table tbody td:first-child {
+            border-left: 1px solid rgba(0,255,65,0.08);
+            border-radius: 18px 0 0 18px;
+        }
+
+        .modern-table tbody td:last-child {
+            border-right: 1px solid rgba(0,255,65,0.08);
+            border-radius: 0 18px 18px 0;
+        }
+
+        .transporter-name {
+            font-weight: 800;
+            font-size: 0.98rem;
+            letter-spacing: -0.02em;
+            color: #00ff41;
+        }
+
+        .phone-text {
+            color: #b3ffb3;
+            font-weight: 500;
+        }
+
+        .capacity-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.7rem 0.9rem;
+            border-radius: 14px;
+            background: rgba(0,255,65,0.12);
+            border: 1px solid rgba(0,255,65,0.3);
+            color: #00ff41;
+            font-weight: 700;
+        }
+
+        .badge-vehicle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.56rem 0.88rem;
+            border-radius: 999px;
+            border: 1px solid rgba(0,255,65,0.2);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+        }
+
+        .badge-vehicle.truck { background: rgba(0,255,65,0.2); color: #00ff41; }
+        .badge-vehicle.motorbike { background: rgba(0,255,65,0.15); color: #00cc33; }
+        .badge-vehicle.car { background: rgba(0,255,65,0.1); color: #00ff41; }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 0.82rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+        }
+
+        .status-badge.active {
+            background: rgba(0,255,65,0.2);
+            color: #00ff41;
+            border: 1px solid #00ff41;
+        }
+
+        .status-badge.inactive {
+            background: rgba(255,255,255,0.05);
+            color: #7a997a;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .table-actions { display: flex; gap: 0.55rem; }
+
+        .icon-btn {
+            width: 40px; height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            text-decoration: none;
+            transition: 0.24s ease;
+        }
+
+        .edit-btn {
+            border: none;
+            background: rgba(0,255,65,0.1);
+            color: #00ff41;
+        }
+
+        .edit-btn:hover {
+            color: #000;
+            background: #00ff41;
+        }
+
+        .delete-btn {
+            background: rgba(255,80,80,0.1);
+            color: #ff8080;
+        }
+
+        .delete-btn:hover {
+            color: white;
+            background: rgba(255,80,80,0.3);
+        }
+
+        .alert-modern {
+            margin-top: 1rem;
+            border-radius: 18px;
+            padding: 1rem 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border: 1px solid rgba(0,255,65,0.15);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .alert-success-modern { background: rgba(0,255,65,0.15); color: #00ff41; }
+        .alert-danger-modern { background: rgba(255,80,80,0.15); color: #ff8080; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #7a997a;
+        }
+
+        .empty-state i {
+            display: block;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #00ff41;
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+    <nav th:replace="~{fragments/sidebar :: sidebar}"></nav>
+
+    <main class="main-content">
+        <section class="hero">
+            <div class="hero-content">
+                <div>
+                    <h1 class="hero-title">Transporter Management</h1>
+                    <p class="hero-subtitle">
+                        Manage your delivery fleet with a premium operational dashboard designed for fast administration,
+                        transporter monitoring, and delivery logistics optimization.
+                    </p>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Fleet</div>
+                        <div class="stat-value"><span th:text="${totalTransporters}">0</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Active Fleet</div>
+                        <div class="stat-value"><span th:text="${activeCount}">0</span></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Total Capacity</div>
+                        <div class="stat-value"><span th:text="${totalCapacity}">0</span>kg</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-grid">
+            <div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <div class="panel-icon"><i class="bi bi-truck"></i></div>
+                            <div class="panel-title-text">
+                                <p class="panel-title-main" id="formTitle">Add Transporter</p>
+                                <p class="panel-title-sub">Create or update fleet members</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <form id="transporterForm" th:action="@{/admin/transporters/save}" method="post">
+                            <input type="hidden" name="id" id="transporterId">
+                            <div class="form-section">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="modern-input" name="name" id="name" required placeholder="e.g. John Doe">
+                            </div>
+                            <div class="form-section">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" class="modern-input" name="phoneNumber" id="phoneNumber" required placeholder="e.g. 0788123456">
+                            </div>
+                            <div class="form-section">
+                                <label class="form-label">Vehicle Type</label>
+                                <select class="modern-select" name="vehicleType" id="vehicleType" required>
+                                    <option value="">Choose type...</option>
+                                    <option value="TRUCK">Truck</option>
+                                    <option value="MOTORBIKE">Motorbike</option>
+                                    <option value="CAR">Car</option>
+                                </select>
+                            </div>
+                            <div class="form-section">
+                                <label class="form-label">Capacity (kg)</label>
+                                <input type="number" step="0.1" class="modern-input" name="capacity" id="capacity" required placeholder="e.g. 250.0">
+                            </div>
+                            <div class="form-section" id="activeSection" style="display:none;">
+                                <label class="form-label">Transporter Status</label>
+                                <select class="modern-select" name="active" id="activeSelect">
+                                    <option value="true">Active</option>
+                                    <option value="false">Inactive</option>
+                                </select>
+                            </div>
+                            <div class="action-row">
+                                <button type="submit" class="btn-modern btn-primary-modern" id="submitBtn">
+                                    <i class="bi bi-plus-lg me-2"></i> Add Transporter
+                                </button>
+                                <button type="button" class="btn-modern btn-secondary-modern" id="resetFormBtn">
+                                    <i class="bi bi-arrow-counterclockwise me-2"></i> Reset
+                                </button>
+                            </div>
+                        </form>
+                        <div th:if="${successMessage}" class="alert-modern alert-success-modern">
+                            <i class="bi bi-check-circle-fill"></i> <span th:text="${successMessage}"></span>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                        </div>
+                        <div th:if="${errorMessage}" class="alert-modern alert-danger-modern">
+                            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${errorMessage}"></span>
+                            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <div class="panel-icon"><i class="bi bi-people-fill"></i></div>
+                            <div class="panel-title-text">
+                                <p class="panel-title-main">Fleet Directory</p>
+                                <p class="panel-title-sub">Search, monitor, edit, and manage transporters</p>
+                            </div>
+                        </div>
+                        <div class="search-area">
+                            <div class="search-box">
+                                <i class="bi bi-search"></i>
+                                <input type="text" id="searchInput" class="search-input" placeholder="Search transporters...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body p-0">
+                        <div class="table-wrap">
+                            <table class="modern-table" id="transportersTable">
+                                <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Vehicle</th>
+                                    <th>Capacity</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="t : ${transporters}">
+                                    <td><div class="transporter-name" th:text="${t.name}">John Doe</div></td>
+                                    <td><span class="phone-text" th:text="${t.phoneNumber}">070000000</span></td>
+                                    <td>
+                                        <span class="badge-vehicle" th:classappend="${t.vehicleType.toString().toLowerCase()}" th:text="${t.vehicleType}"></span>
+                                    </td>
+                                    <td>
+                                        <div class="capacity-badge">
+                                            <i class="bi bi-box-seam"></i>
+                                            <span><strong th:text="${t.capacityKg}">0</strong> kg</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                            <span class="status-badge" th:classappend="${t.active ? 'active' : 'inactive'}">
+                                                <i class="bi" th:classappend="${t.active ? ' bi-check-circle-fill' : ' bi-pause-circle-fill'}"></i>
+                                                <span th:text="${t.active ? 'Active' : 'Inactive'}"></span>
+                                            </span>
+                                    </td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button type="button" class="icon-btn edit-btn"
+                                                    th:attr="data-id=${t.id}, data-name=${t.name}, data-phone=${t.phoneNumber}, data-type=${t.vehicleType}, data-capacity=${t.capacityKg}, data-active=${t.active}"
+                                                    title="Edit">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <a th:href="@{/admin/transporters/delete/{id}(id=${t.id})}" class="icon-btn delete-btn" title="Delete">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(transporters)}">
+                                    <td colspan="6">
+                                        <div class="empty-state">
+                                            <i class="bi bi-truck"></i>
+                                            No transporters found
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Exactly the same JavaScript as before – no changes needed
+    const form = document.getElementById('transporterForm');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetFormBtn');
+    const transporterIdInput = document.getElementById('transporterId');
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phoneNumber');
+    const vehicleTypeInput = document.getElementById('vehicleType');
+    const capacityInput = document.getElementById('capacity');
+    const activeSection = document.getElementById('activeSection');
+    const activeSelect = document.getElementById('activeSelect');
+
+    function setAddMode() {
+        form.action = '/admin/transporters/save';
+        transporterIdInput.value = '';
+        nameInput.value = '';
+        phoneInput.value = '';
+        vehicleTypeInput.value = '';
+        capacityInput.value = '';
+        activeSection.style.display = 'none';
+        formTitle.innerText = 'Add Transporter';
+        submitBtn.innerHTML = '<i class="bi bi-plus-lg me-2"></i> Add Transporter';
+    }
+
+    function populateFormForEdit(id, name, type, capacity, active, phone) {
+        form.action = '/admin/transporters/update';
+        transporterIdInput.value = id;
+        nameInput.value = name;
+        phoneInput.value = phone;
+        vehicleTypeInput.value = type;
+        capacityInput.value = capacity;
+        activeSelect.value = active === 'true' || active === true ? 'true' : 'false';
+        activeSection.style.display = 'block';
+        formTitle.innerText = 'Edit Transporter';
+        submitBtn.innerHTML = '<i class="bi bi-check-lg me-2"></i> Update Transporter';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    resetBtn.addEventListener('click', setAddMode);
+
+    document.querySelectorAll('.edit-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            populateFormForEdit(
+                this.dataset.id,
+                this.dataset.name,
+                this.dataset.type,
+                this.dataset.capacity,
+                this.dataset.active,
+                this.dataset.phone
+            );
+        });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', function () {
+        const filter = this.value.toLowerCase();
+        document.querySelectorAll('#transportersTable tbody tr').forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(filter) ? '' : 'none';
+        });
+    });
+</script>
+</body>
+</html>

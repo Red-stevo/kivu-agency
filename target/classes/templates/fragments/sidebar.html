@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sidebar</title>
+</head>
+<body>
+<nav th:fragment="sidebar" class="admin-sidebar d-flex flex-column">
+    <div class="brand">
+        <i class="bi bi-box-seam"></i>
+        Kivu Agency
+    </div>
+
+    <a class="nav-link" th:href="@{/admin/statistics}" th:classappend="${activePage == 'statistics'} ? 'active'">
+        <i class="bi bi-bar-chart"></i> Analytics
+    </a>
+
+    <a class="nav-link" th:href="@{/admin/locations}"
+       th:classappend="${activePage == 'locations'} ? 'active'">
+        <i class="bi bi-geo-alt"></i> Locations
+    </a>
+
+    <a class="nav-link" th:href="@{/admin/transporters}" th:classappend="${activePage == 'transporters'} ? 'active'">
+        <i class="bi bi-truck"></i> Transporters
+    </a>
+
+    <a class="nav-link" th:href="@{/admin/deliveries}" th:classappend="${activePage == 'deliveries'} ? 'active'">
+        <i class="bi bi-box2-heart-fill"></i> Deliveries
+    </a>
+
+</nav>
+</body>
+</html>
